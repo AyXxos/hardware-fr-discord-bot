@@ -9,18 +9,18 @@ const getCert = async () => {
     const certAvisTotal = [];
     let i;
     for(i=1;i<4;i++){
-        const url = "https://www.cert.ssi.gouv.fr/avis/page/"+(i)+"/";
+        const url = "https://cert.cyber.gouv.fr/avis/page/"+(i)+"/";
 
   try {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const certAvis = [];
 
-    $('.cert-avis').each(async (index, element) => {
-      const titleRaw = $(element).find('.item-title a').text().trim();
-      const relativeLink = $(element).find('.item-title a').attr('href');
-      const link = relativeLink ? `https://www.cert.ssi.gouv.fr${relativeLink}` : null;
-      const description = $(element).find('.item-excerpt').text().trim() || "Pas de description";
+    $('.alert-item').each((index, element) => {
+      const titleRaw = $(element).find('.alert-item__title').text().trim();
+      const relativeLink = $(element).find('a.fr-link').attr('href');
+      const link = relativeLink ? new URL(relativeLink, 'https://cert.cyber.gouv.fr').href : null;
+      const description = $(element).find('.alert-item__excerpt').text().trim() || "Pas de description";
       const now = new Date();
       const date = now.toLocaleDateString('fr-FR');
       const heure = now.getHours();
@@ -49,7 +49,7 @@ const getCert = async () => {
     }
 
     const newCertAvis = certAvis.filter(
-      (sb) => !cached.some((old) => old.link === sb.link)
+      (sb) => !cached.some((old) => new URL(old.link).pathname === new URL(sb.link).pathname)
     );
 
     if (newCertAvis.length > 0) {

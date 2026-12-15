@@ -6,19 +6,19 @@ const { MessageEmbed } = require('discord.js');
 const CACHE_FILE = path.join(__dirname, "../data/caches/cacheCertAlerts.json");
 const tools = require("../tools.js");
 const getCert = async () => {
-  const url = "https://www.cert.ssi.gouv.fr/alerte/";
+  const url = "https://cert.cyber.gouv.fr/alerte/";
 
   try {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const certAlerts = [];
 
-    $('.cert-alert').each(async (index, element) => {
-      const titleRaw = $(element).find('.item-title a').text().trim();
-      const relativeLink = $(element).find('.item-title a').attr('href');
-      const link = relativeLink ? `https://www.cert.ssi.gouv.fr${relativeLink}` : null;
-      const status = $(element).find('.item-status').text().trim() || "Statut inconnu";
-      const description = $(element).find('.item-excerpt').text().trim() || "Pas de description";
+    $('.alert-item').each((index, element) => {
+      const titleRaw = $(element).find('.alert-item__title').text().trim();
+      const relativeLink = $(element).find('a.fr-link').attr('href');
+      const link = relativeLink ? new URL(relativeLink, 'https://cert.cyber.gouv.fr').href : null;
+      const status = $(element).find('.alert-item__badge').text().trim() || "Statut inconnu";
+      const description = $(element).find('.alert-item__excerpt').text().trim() || "Pas de description";
       const now = new Date();
       const date = now.toLocaleDateString('fr-FR');
       const heure = now.getHours();
@@ -48,7 +48,7 @@ const getCert = async () => {
     }
 
     const newCertAlerts = certAlerts.filter(
-      (sb) => !cached.some((old) => old.link === sb.link)
+      (sb) => !cached.some((old) => new URL(old.link).pathname === new URL(sb.link).pathname)
     );
 
     if (newCertAlerts.length > 0) {
